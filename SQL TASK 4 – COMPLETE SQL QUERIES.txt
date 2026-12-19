@@ -1,0 +1,201 @@
+# SQL TASK 4 – COMPLETE SQL QUERIES
+# Database: ecommerce_analysis
+
+-- 1. CREATE DATABASE
+CREATE DATABASE ecommerce_analysis;
+USE ecommerce_analysis;
+
+
+-- 2. CREATE CUSTOMERS TABLE
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    city VARCHAR(50),
+    email VARCHAR(100)
+);
+
+
+-- 3. CREATE PRODUCTS TABLE
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2)
+);
+
+
+-- 4. CREATE ORDERS TABLE
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    order_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+
+-- 5. CREATE ORDER_ITEMS TABLE
+CREATE TABLE order_items (
+    item_id INT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+
+-- 6. INSERT CUSTOMERS
+INSERT INTO customers VALUES
+(1, 'Rahul', 'Hyderabad', 'rahul@gmail.com'),
+(2, 'Priya', 'Bangalore', 'priya@gmail.com'),
+(3, 'Arjun', 'Chennai', 'arjun@gmail.com'),
+(4, 'Sneha', 'Hyderabad', 'sneha@gmail.com'),
+(5, 'Kiran', 'Mumbai', 'kiran@gmail.com');
+
+
+-- 7. INSERT PRODUCTS
+INSERT INTO products VALUES
+(101, 'Laptop', 'Electronics', 55000),
+(102, 'Mobile', 'Electronics', 25000),
+(103, 'Headphones', 'Accessories', 2000),
+(104, 'Shoes', 'Fashion', 3000),
+(105, 'Watch', 'Accessories', 5000);
+
+
+-- 8. INSERT ORDERS
+INSERT INTO orders VALUES
+(201, 1, '2026-01-10'),
+(202, 2, '2026-01-12'),
+(203, 3, '2026-01-15'),
+(204, 1, '2026-01-18'),
+(205, 4, '2026-01-20'),
+(206, 5, '2026-01-22');
+
+
+-- 9. INSERT ORDER ITEMS
+INSERT INTO order_items VALUES
+(1, 201, 101, 1),
+(2, 201, 103, 2),
+(3, 202, 102, 1),
+(4, 203, 104, 2),
+(5, 204, 105, 1),
+(6, 205, 103, 3),
+(7, 206, 101, 1);
+
+
+-- 10. SELECT
+SELECT * FROM customers;
+
+
+-- 11. WHERE
+SELECT * FROM customers
+WHERE city = 'Hyderabad';
+
+
+-- 12. ORDER BY
+SELECT * FROM products
+ORDER BY price DESC;
+
+
+-- 13. GROUP BY
+SELECT city, COUNT(*) AS total_customers
+FROM customers
+GROUP BY city;
+
+
+-- 14. INNER JOIN
+SELECT
+    customers.customer_name,
+    orders.order_id,
+    orders.order_date
+FROM customers
+INNER JOIN orders
+ON customers.customer_id = orders.customer_id;
+
+
+-- 15. LEFT JOIN
+SELECT
+    customers.customer_name,
+    orders.order_id
+FROM customers
+LEFT JOIN orders
+ON customers.customer_id = orders.customer_id;
+
+
+-- 16. RIGHT JOIN
+SELECT
+    customers.customer_name,
+    orders.order_id
+FROM customers
+RIGHT JOIN orders
+ON customers.customer_id = orders.customer_id;
+
+
+-- 17. SUM
+SELECT SUM(products.price * order_items.quantity) AS total_revenue
+FROM order_items
+JOIN products
+ON order_items.product_id = products.product_id;
+
+
+-- 18. AVG
+SELECT AVG(price) AS average_product_price
+FROM products;
+
+
+-- 19. COUNT
+SELECT COUNT(*) AS total_orders
+FROM orders;
+
+
+-- 20. SUBQUERY: MOST EXPENSIVE PRODUCT
+SELECT product_name, price
+FROM products
+WHERE price = (
+    SELECT MAX(price)
+    FROM products
+);
+
+
+-- 21. SUBQUERY: PRODUCTS ABOVE AVERAGE PRICE
+SELECT product_name, price
+FROM products
+WHERE price > (
+    SELECT AVG(price)
+    FROM products
+);
+
+
+-- 22. CREATE VIEW
+CREATE OR REPLACE VIEW sales_analysis AS
+SELECT
+    orders.order_id,
+    customers.customer_name,
+    products.product_name,
+    products.category,
+    products.price,
+    order_items.quantity,
+    (products.price * order_items.quantity) AS total_amount
+FROM orders
+JOIN customers
+ON orders.customer_id = customers.customer_id
+JOIN order_items
+ON orders.order_id = order_items.order_id
+JOIN products
+ON order_items.product_id = products.product_id;
+
+
+-- 23. DISPLAY VIEW
+SELECT * FROM sales_analysis;
+
+
+-- 24. CREATE INDEX
+CREATE INDEX idx_customer_city
+ON customers(city);
+
+
+-- 25. DISPLAY INDEX
+SHOW INDEX FROM customers;
+
+
+# END OF SQL TASK 4
